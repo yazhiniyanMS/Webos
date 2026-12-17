@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebOS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--glass:rgba(255,255,255,.72);--ink:#1d1d1f;--line:rgba(0,0,0,.12);--acc:#007aff}
+body.dark{--glass:rgba(40,40,44,.75);--ink:#f5f5f7;--line:rgba(255,255,255,.14)}
+html,body{height:100%;overflow:hidden;font:13px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;color:var(--ink);user-select:none}
+#desktop{position:fixed;inset:0;background:var(--wall,linear-gradient(135deg,#5b86e5,#a770ef 45%,#ff7eb3));background-size:cover;transition:background .4s}
+#menubar{position:fixed;top:0;left:0;right:0;height:26px;background:var(--glass);backdrop-filter:blur(24px) saturate(180%);display:flex;align-items:center;padding:0 12px;gap:16px;z-index:9000;font-size:13px;border-bottom:1px solid var(--line)}
+#menubar b{font-weight:600}.mi{cursor:default;padding:2px 6px;border-radius:4px}.mi:hover{background:rgba(128,128,128,.25)}
+#menubar .sp{flex:1}
+.menu{position:fixed;top:26px;min-width:190px;background:var(--glass);backdrop-filter:blur(30px);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9500;display:none}
+.menu div{padding:3px 10px;border-radius:4px}.menu div:hover{background:var(--acc);color:#fff}.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+#dock{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px 8px;background:var(--glass);backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:20px;z-index:9000}
+.di{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:30px;position:relative;cursor:pointer;transition:transform .15s;transform-origin:bottom}
+.di:hover{transform:scale(1.4) translateY(-6px);margin:0 8px}
+.di.run::after{content:"";position:absolute;bottom:-5px;width:4px;height:4px;border-radius:50%;background:var(--ink)}
+.di .tip{position:absolute;top:-30px;background:var(--glass);padding:2px 8px;border-radius:6px;font-size:12px;display:none;white-space:nowrap;border:1px solid var(--line)}
+.di:hover .tip{display:block}
+.win{position:absolute;background:var(--glass);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;min-width:280px;min-height:160px}
+.win.focus{box-shadow:0 25px 60px rgba(0,0,0,.5)}
+.win.min{display:none}
+.tb{height:38px;display:flex;align-items:center;padding:0 12px;gap:8px;cursor:default;border-bottom:1px solid var(--line);flex:none}
+.tl{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.15);cursor:pointer}
+.tl.r{background:#ff5f57}.tl.y{background:#febc2e}.tl.g{background:#28c840}
+.tt{flex:1;text-align:center;font-weight:600;font-size:13px;margin-right:52px;pointer-events:none}
+.body{flex:1;overflow:auto;user-select:text;position:relative}
+.rz{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
+/* apps */
+.fin{display:flex;height:100%}.fin .side{width:150px;padding:10px 6px;border-right:1px solid var(--line);flex:none}
+.fin .side div{padding:4px 8px;border-radius:6px;cursor:pointer}.fin .side div.on{background:rgba(128,128,128,.25)}
+.fin .main{flex:1;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,84px);gap:10px;align-content:start}
+.fin .it{text-align:center;padding:6px;border-radius:8px;cursor:pointer}.fin .it:hover{background:rgba(128,128,128,.2)}.fin .it span{font-size:38px;display:block}
+.notes{width:100%;height:100%;border:0;background:transparent;color:var(--ink);padding:14px;font:15px/1.5 inherit;resize:none;outline:0;font-family:inherit}
+.calc{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;height:100%;background:#000}
+.calc .d{grid-column:span 4;background:#1c1c1e;color:#fff;font-size:42px;text-align:right;padding:14px 16px;font-weight:300}
+.calc button{border:0;font-size:20px;background:#505050;color:#fff;cursor:pointer}.calc button:active{filter:brightness(1.3)}
+.calc .o{background:#ff9f0a}.calc .f{background:#333}.calc .z{grid-column:span 2}
+.term{background:#1e1e1e;color:#7CFC9A;font:12px/1.5 Menlo,monospace;padding:10px;height:100%;overflow:auto;white-space:pre-wrap}
+.term input{background:transparent;border:0;outline:0;color:inherit;font:inherit;width:70%}
+.set{padding:18px;display:flex;flex-direction:column;gap:14px}
+.set .w{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.set .w i{height:50px;border-radius:8px;cursor:pointer;border:2px solid transparent}.set .w i:hover{border-color:var(--acc)}
+.web{display:flex;flex-direction:column;height:100%}.web input{margin:6px;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:rgba(128,128,128,.15);color:var(--ink);outline:0}
+.web iframe{flex:1;border:0;background:#fff}
+.snake{display:grid;place-items:center;height:100%;background:#111}
+#cm{position:fixed;display:none;background:var(--glass);backdrop-filter:blur(30px);border:1px solid var(--line);border-radius:8px;padding:4px;z-index:9600;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#cm div{padding:3px 12px;border-radius:4px}#cm div:hover{background:var(--acc);color:#fff}
+</style>
+</head>
+<body>
+<div id="desktop"></div>
+<div id="menubar">
+  <span class="mi" id="m-apple"></span><b id="appname" class="mi">Finder</b>
+  <span class="mi">File</span><span class="mi">Edit</span><span class="mi">View</span><span class="mi">Window</span><span class="mi">Help</span>
+  <span class="sp"></span><span class="mi" id="m-dark" title="Toggle dark mode">◐</span><span class="mi" id="clock"></span>
+</div>
+<div class="menu" id="applemenu" style="left:8px">
+  <div data-a="about">About WebOS</div><hr><div data-a="settings">System Settings…</div><div data-a="reset">Reset Desktop</div><hr><div data-a="restart">Restart…</div>
+</div>
+<div id="cm"><div data-a="notes">New Note</div><div data-a="settings">Change Wallpaper…</div><div data-a="term">Open Terminal</div></div>
+<div id="dock"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const ICONS={finder:"🗂️",safari:"🧭",notes:"📝",calc:"🧮",term:"⌨️",snake:"🐍",settings:"⚙️"};
+const NAMES={finder:"Finder",safari:"Browser",notes:"Notes",calc:"Calculator",term:"Terminal",snake:"Snake",settings:"System Settings"};
+$("#m-apple").textContent="";
+const WALLS=["linear-gradient(135deg,#5b86e5,#a770ef 45%,#ff7eb3)","linear-gradient(160deg,#0f2027,#203a43,#2c5364)","linear-gradient(135deg,#f6d365,#fda085)","linear-gradient(135deg,#667eea,#764ba2)","linear-gradient(135deg,#11998e,#38ef7d)","linear-gradient(135deg,#232526,#414345)","linear-gradient(135deg,#ff9a9e,#fad0c4)","linear-gradient(135deg,#2193b0,#6dd5ed)"];
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem("webos_"+k))??d}catch{return d}},set:(k,v)=>localStorage.setItem("webos_"+k,JSON.stringify(v))};
+function setWall(i){document.documentElement.style.setProperty("--wall",WALLS[i]);$("#desktop").style.background=WALLS[i];store.set("wall",i)}
+function setDark(d){document.body.classList.toggle("dark",d);store.set("dark",d)}
+setWall(store.get("wall",0));setDark(store.get("dark",false));
+setInterval(tick=()=>{$("#clock").textContent=new Date().toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})},1000);tick();
+
+/* window manager */
+let z=10,wins={};
+function open(app){
+  if(wins[app]&&wins[app].isConnected){wins[app].classList.remove("min");focus(wins[app]);return}
+  const w=document.createElement("div");w.className="win";w.dataset.app=app;
+  const sz={calc:[260,380],snake:[340,380],notes:[420,380],settings:[460,340],safari:[700,460],term:[560,340],finder:[600,380]}[app];
+  const n=Object.keys(wins).length;
+  Object.assign(w.style,{width:sz[0]+"px",height:sz[1]+"px",left:80+n*28+"px",top:50+n*28+"px"});
+  w.innerHTML=`<div class="tb"><i class="tl r"></i><i class="tl y"></i><i class="tl g"></i><div class="tt">${NAMES[app]}</div></div><div class="body"></div><div class="rz"></div>`;
+  $("#desktop").appendChild(w);wins[app]=w;
+  APPS[app]($(".body",w),w);
+  const tb=$(".tb",w);
+  tb.onpointerdown=e=>{if(e.target.classList.contains("tl"))return;focus(w);const dx=e.clientX-w.offsetLeft,dy=e.clientY-w.offsetTop;tb.setPointerCapture(e.pointerId);
+    tb.onpointermove=m=>{w.style.left=m.clientX-dx+"px";w.style.top=Math.max(26,m.clientY-dy)+"px"};tb.onpointerup=()=>{tb.onpointermove=null}};
+  const rz=$(".rz",w);rz.onpointerdown=e=>{e.stopPropagation();rz.setPointerCapture(e.pointerId);const sw=w.offsetWidth,sh=w.offsetHeight,sx=e.clientX,sy=e.clientY;
+    rz.onpointermove=m=>{w.style.width=Math.max(280,sw+m.clientX-sx)+"px";w.style.height=Math.max(160,sh+m.clientY-sy)+"px"};rz.onpointerup=()=>rz.onpointermove=null};
+  $(".r",w).onclick=()=>{w.remove();delete wins[app];mark()};
+  $(".y",w).onclick=()=>{w.classList.add("min");mark()};
+  $(".g",w).onclick=()=>{if(w._full){Object.assign(w.style,w._full);w._full=null}else{w._full={left:w.style.left,top:w.style.top,width:w.style.width,height:w.style.height};Object.assign(w.style,{left:0,top:"26px",width:innerWidth+"px",height:innerHeight-26+"px"})}};
+  w.onpointerdown=()=>focus(w);
+  focus(w);mark();
+}
+function focus(w){w.style.zIndex=++z;document.querySelectorAll(".win").forEach(x=>x.classList.toggle("focus",x===w));$("#appname").textContent=NAMES[w.dataset.app]}
+function mark(){document.querySelectorAll(".di").forEach(d=>d.classList.toggle("run",!!(wins[d.dataset.app]&&wins[d.dataset.app].isConnected)))}
+
+/* dock */
+for(const a of Object.keys(ICONS)){const d=document.createElement("div");d.className="di";d.dataset.app=a;d.innerHTML=`${ICONS[a]}<span class="tip">${NAMES[a]}</span>`;d.onclick=()=>open(a);$("#dock").appendChild(d)}
+
+/* menus */
+const am=$("#applemenu");
+$("#m-apple").onclick=e=>{e.stopPropagation();am.style.display="block"};
+addEventListener("click",()=>{am.style.display="none";$("#cm").style.display="none"});
+am.onclick=e=>act(e.target.dataset.a);
+$("#m-dark").onclick=()=>setDark(!document.body.classList.contains("dark"));
+$("#cm").onclick=e=>act(e.target.dataset.a);
+$("#desktop").oncontextmenu=e=>{if(e.target.id!=="desktop")return;e.preventDefault();const c=$("#cm");c.style.cssText=`display:block;left:${e.clientX}px;top:${e.clientY}px`};
+function act(a){if(!a)return;if(a==="about")alert("WebOS v1\nA macOS-style desktop in your browser.");else if(a==="reset"){localStorage.clear();location.reload()}else if(a==="restart"){location.reload()}else open(a)}
+
+/* apps */
+const FS={Documents:["📄 resume.txt","📄 todo.md","📊 budget.csv"],Downloads:["🖼️ photo.png","📦 archive.zip"],Desktop:["📝 notes.txt"],Applications:Object.keys(ICONS).map(k=>ICONS[k]+" "+NAMES[k])};
+const APPS={
+finder(b){b.innerHTML=`<div class="fin"><div class="side"></div><div class="main"></div></div>`;const s=$(".side",b),m=$(".main",b);
+  const show=k=>{[...s.children].forEach(c=>c.classList.toggle("on",c.textContent===k));m.innerHTML=FS[k].map(f=>{const [i,...n]=f.split(" ");return `<div class="it"><span>${i}</span>${n.join(" ")}</div>`}).join("");
+    if(k==="Applications")[...m.children].forEach((c,i)=>c.onclick=()=>open(Object.keys(ICONS)[i]))};
+  Object.keys(FS).forEach(k=>{const d=document.createElement("div");d.textContent=k;d.onclick=()=>show(k);s.appendChild(d)});show("Documents")},
+notes(b){const t=document.createElement("textarea");t.className="notes";t.placeholder="Start typing…";t.value=store.get("notes","");t.oninput=()=>store.set("notes",t.value);b.appendChild(t)},
+calc(b){b.innerHTML=`<div class="calc"><div class="d">0</div></div>`;const g=$(".calc",b),d=$(".d",g);let e="";
+  [["C","f"],["±","f"],["%","f"],["÷","o"],7,8,9,["×","o"],4,5,6,["−","o"],1,2,3,["+","o"],["0","z"],".",["=","o"]].forEach(x=>{const [l,c]=Array.isArray(x)?x:[String(x),""];const k=document.createElement("button");k.textContent=l;k.className=c;g.appendChild(k);
+    k.onclick=()=>{if(l==="C")e="";else if(l==="=")try{e=String(+eval(e.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-")).toFixed(10))}catch{e="Error"}
+      else if(l==="±")e=e.startsWith("-")?e.slice(1):"-"+e;else if(l==="%")e=String(eval(e||"0")/100);else e+=l;d.textContent=e||"0"}})},
+term(b){b.innerHTML=`<div class="term"></div>`;const t=$(".term",b);const out=s=>{t.insertBefore(document.createTextNode(s+"\n"),t.lastChild)};
+  t.innerHTML=`WebOS Terminal — type 'help'\n<span>guest@webos ~ % <input autofocus></span>`;const inp=()=>$("input",t);
+  t.onclick=()=>inp().focus();
+  t.onkeydown=e=>{if(e.key!=="Enter")return;const i=inp(),c=i.value.trim();out("guest@webos ~ % "+c);i.value="";const [cmd,...a]=c.split(" ");
+    const r={help:()=>"help date whoami ls echo clear open <app> neofetch",date:()=>new Date().toString(),whoami:()=>"guest",ls:()=>Object.keys(FS).join("  "),echo:()=>a.join(" "),
+      neofetch:()=>`WebOS v1\nBrowser: ${navigator.userAgent.split(" ").pop()}\nScreen: ${innerWidth}x${innerHeight}`,
+      clear:()=>{[...t.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});return ""},open:()=>{if(ICONS[a[0]]){open(a[0]);return "opening "+a[0]}return "unknown app. try: "+Object.keys(ICONS).join(", ")}}[cmd];
+    if(c)out(r?r():`zsh: command not found: ${cmd}`);t.scrollTop=t.scrollHeight}},
+settings(b){b.innerHTML=`<div class="set"><b>Wallpaper</b><div class="w"></div><label><input type="checkbox" id="dk"> Dark mode</label></div>`;
+  WALLS.forEach((w,i)=>{const e=document.createElement("i");e.style.background=w;e.onclick=()=>setWall(i);$(".w",b).appendChild(e)});
+  const c=$("#dk",b);c.checked=document.body.classList.contains("dark");c.onchange=()=>setDark(c.checked)},
+safari(b){b.innerHTML=`<div class="web"><input placeholder="Enter a URL (some sites block embedding)" value="https://en.wikipedia.org/wiki/MacOS"><iframe></iframe></div>`;const i=$("input",b),f=$("iframe",b);
+  const go=()=>{let u=i.value.trim();if(!/^https?:/.test(u))u="https://"+u;f.src=u};i.onkeydown=e=>{if(e.key==="Enter")go()};go()},
+snake(b){const c=document.createElement("canvas");c.width=c.height=320;c.style.cssText="margin:auto;display:block";b.innerHTML=`<div class="snake"></div>`;$(".snake",b).appendChild(c);const x=c.getContext("2d");
+  let s=[[8,8]],dir=[1,0],f=[12,5],score=0;const key=e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m&&(m[0]!==-dir[0]||m[1]!==-dir[1])){dir=m;e.preventDefault()}};
+  addEventListener("keydown",key);
+  const iv=setInterval(()=>{if(!c.isConnected){clearInterval(iv);removeEventListener("keydown",key);return}
+    const h=[(s[0][0]+dir[0]+16)%16,(s[0][1]+dir[1]+16)%16];if(s.some(p=>p[0]===h[0]&&p[1]===h[1])){s=[[8,8]];score=0}s.unshift(h);
+    if(h[0]===f[0]&&h[1]===f[1]){score++;f=[Math.random()*16|0,Math.random()*16|0]}else s.pop();
+    x.fillStyle="#111";x.fillRect(0,0,320,320);x.fillStyle="#ff453a";x.fillRect(f[0]*20,f[1]*20,18,18);x.fillStyle="#30d158";s.forEach(p=>x.fillRect(p[0]*20,p[1]*20,18,18));x.fillStyle="#fff";x.fillText("Score "+score+" — arrow keys",6,12)},110)}
+};
+open("finder");
+</script>
+</body>
+</html>

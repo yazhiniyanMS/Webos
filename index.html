@@ -68,6 +68,38 @@ body.hide #dock{transform:translateY(120%)}body.hide #dockwrap:hover #dock{trans
 .snake{display:grid;place-items:center;height:100%;background:#111}
 #cm{position:fixed;display:none;background:var(--glass);backdrop-filter:blur(30px);border:1px solid var(--line);border-radius:8px;padding:4px;z-index:9600;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 #cm div{padding:3px 12px;border-radius:4px}#cm div:hover{background:var(--acc);color:#fff}
+
+/* ===== v2 redesign ===== */
+:root{--glass:rgba(250,250,252,.62);--line:rgba(0,0,0,.08);--acc:#0a84ff;--r:16px}
+body.dark{--glass:rgba(30,30,36,.62);--line:rgba(255,255,255,.1)}
+html,body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;letter-spacing:-.01em}
+#desktop{background-size:cover!important}
+#desktop::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 50% at 20% 20%,rgba(255,255,255,.25),transparent),radial-gradient(50% 60% at 85% 80%,rgba(0,0,0,.22),transparent);pointer-events:none}
+#menubar{height:28px;background:var(--glass);border:0;box-shadow:0 1px 0 var(--line);font-size:12.5px;gap:6px}
+#menubar .mi{padding:3px 9px;border-radius:6px}
+#m-apple{display:grid;place-items:center;padding:3px 8px}
+#appname{font-weight:700}
+.menu,#cm{border-radius:12px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 0 .5px var(--line)}
+.menu div,#cm div{border-radius:6px;padding:5px 12px}
+.win{border-radius:var(--r);border:0;box-shadow:0 0 0 .5px rgba(0,0,0,.25),0 12px 40px rgba(0,0,0,.28);background:var(--glass)}
+.win.focus{box-shadow:0 0 0 .5px rgba(0,0,0,.3),0 30px 80px rgba(0,0,0,.45)}
+body.dark .win{box-shadow:0 0 0 .5px rgba(255,255,255,.18),0 12px 40px rgba(0,0,0,.5)}
+.tb{height:42px;border:0;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0));gap:9px;padding:0 14px}
+body.dark .tb{background:linear-gradient(rgba(255,255,255,.07),transparent)}
+.tl{width:13px;height:13px;border:0;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.25)}
+.tl.r{background:linear-gradient(#ff7a70,#ff5147)}.tl.y{background:linear-gradient(#ffd25a,#f7b32b)}.tl.g{background:linear-gradient(#3ddc5c,#1fb83e)}
+.tt{font-weight:600;font-size:13px;opacity:.85}
+#dock{border-radius:28px;padding:8px 10px;gap:8px;background:var(--glass);border:.5px solid rgba(255,255,255,.5);box-shadow:0 20px 50px rgba(0,0,0,.4),inset 0 .5px 0 rgba(255,255,255,.6)}
+.di .ic{border-radius:24%;box-shadow:0 6px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 4px rgba(0,0,0,.15)}
+.di .ic svg{width:60%;height:60%;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+.fin .side{background:rgba(128,128,128,.08);width:170px;padding:14px 8px}
+.fin .side small{display:block;font-size:11px;font-weight:600;opacity:.5;padding:4px 10px}
+.fin .side div.on{background:var(--acc);color:#fff}
+.fin .it .tile{width:56px;height:56px;margin:0 auto 4px;border-radius:14px;display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.25)}.fin .it .tile svg{width:60%;height:60%}
+.calc button{font-size:21px;border-radius:0;transition:filter .1s}.calc .d{font-weight:200;font-size:46px}
+.dicon span{filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}
+#spot .box{border-radius:20px}#spot .r{display:flex;align-items:center;gap:12px}#spot .r .tile{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}#spot .r .tile svg{width:60%;height:60%}
+.logo{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -88,8 +120,8 @@ body.hide #dock{transform:translateY(120%)}body.hide #dockwrap:hover #dock{trans
 const $=(s,r=document)=>r.querySelector(s);
 const ICONS={finder:"🗂️",safari:"🧭",notes:"📝",calc:"🧮",term:"⌨️",snake:"🐍",settings:"⚙️"};
 const NAMES={finder:"Finder",safari:"Browser",notes:"Notes",calc:"Calculator",term:"Terminal",snake:"Snake",settings:"System Settings"};
-$("#m-apple").textContent="";
-const WALLS=["linear-gradient(135deg,#5b86e5,#a770ef 45%,#ff7eb3)","linear-gradient(160deg,#0f2027,#203a43,#2c5364)","linear-gradient(135deg,#f6d365,#fda085)","linear-gradient(135deg,#667eea,#764ba2)","linear-gradient(135deg,#11998e,#38ef7d)","linear-gradient(135deg,#232526,#414345)","linear-gradient(135deg,#ff9a9e,#fad0c4)","linear-gradient(135deg,#2193b0,#6dd5ed)"];
+$("#m-apple").innerHTML=`<svg class="logo" viewBox="0 0 24 24"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ac8fa"/><stop offset="1" stop-color="#bf5af2"/></linearGradient></defs><path d="M12 2.2l8.5 4.9v9.8L12 21.8l-8.5-4.9V7.1z" fill="url(#lg)"/><path d="M7.8 9.2l1.7 6 2.5-4.6 2.5 4.6 1.7-6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const WALLS=["radial-gradient(at 20% 15%,#ff9a9e,transparent 50%),radial-gradient(at 80% 20%,#a18cd1,transparent 50%),radial-gradient(at 50% 90%,#5ee7df,transparent 55%),#4a3b8f","radial-gradient(at 25% 20%,#4facfe,transparent 55%),radial-gradient(at 80% 80%,#7b2ff7,transparent 55%),#0b1030","radial-gradient(at 70% 20%,#ffe29f,transparent 50%),radial-gradient(at 20% 80%,#ff719a,transparent 55%),#ff9966","linear-gradient(135deg,#5b86e5,#a770ef 45%,#ff7eb3)","linear-gradient(160deg,#0f2027,#203a43,#2c5364)","linear-gradient(135deg,#f6d365,#fda085)","linear-gradient(135deg,#667eea,#764ba2)","linear-gradient(135deg,#11998e,#38ef7d)","linear-gradient(135deg,#232526,#414345)","linear-gradient(135deg,#ff9a9e,#fad0c4)","linear-gradient(135deg,#2193b0,#6dd5ed)"];
 const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem("webos_"+k))??d}catch{return d}},set:(k,v)=>localStorage.setItem("webos_"+k,JSON.stringify(v))};
 function setWall(i){document.documentElement.style.setProperty("--wall",WALLS[i]);$("#desktop").style.background=WALLS[i];store.set("wall",i)}
 function setDark(d){document.body.classList.toggle("dark",d);store.set("dark",d)}
@@ -122,24 +154,36 @@ function focus(w){w.style.zIndex=++z;document.querySelectorAll(".win").forEach(x
 function mark(){buildDock()}
 
 /* dock */
-const GRAD={finder:"#4facfe,#00c6fb",safari:"#56ccf2,#2f80ed",notes:"#fff176,#fbc02d",calc:"#6b6b6b,#2b2b2b",term:"#434343,#000",snake:"#38ef7d,#11998e",settings:"#bdc3c7,#7f8c8d",trash:"#cfd8dc,#90a4ae"};
+const GRAD={finder:"#5ac8fa,#0a60ff",safari:"#64d2ff,#0a84ff",notes:"#ffd60a,#ff9f0a",calc:"#ff9f0a,#ff6a00",term:"#3a3a3c,#0d0d0f",snake:"#30d158,#0a9d58",settings:"#8e8e93,#48484a",trash:"#a1a1a6,#636366"};
+const G=(d,x="")=>`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}${x}</svg>`;
+const SV={
+finder:`<svg viewBox="0 0 24 24"><rect x="3" y="3.5" width="18" height="17" rx="4" fill="#fff"/><path d="M12 3.5v17" stroke="#1a6cff" stroke-opacity=".25"/><path d="M8 9v2.4M16 9v2.4M7.6 15.2c2.6 2.4 6.2 2.4 8.8 0" fill="none" stroke="#1a6cff" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+safari:G('<circle cx="12" cy="12" r="9"/>','<path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z" fill="#fff" stroke-width="1.2"/>'),
+notes:G('<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M9 9h6M9 13h6M9 16.5h3"/>'),
+calc:G('<rect x="5" y="3.5" width="14" height="17" rx="3"/><path d="M8.5 7.5h7"/>','<circle cx="9" cy="12" r=".6" fill="#fff"/><circle cx="12" cy="12" r=".6" fill="#fff"/><circle cx="15" cy="12" r=".6" fill="#fff"/><circle cx="9" cy="16" r=".6" fill="#fff"/><circle cx="12" cy="16" r=".6" fill="#fff"/><circle cx="15" cy="16" r=".6" fill="#fff"/>'),
+term:G('<path d="M5.5 8l4 4-4 4M12.5 17h6"/>'),
+snake:G('<path d="M4 16.5c3 0 3-5 6-5s3 5 6 5 2.5-4 4-4"/>','<circle cx="19.5" cy="11.8" r="1" fill="#fff"/>'),
+settings:G('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'),
+trash:G('<path d="M5 7h14M9.5 7V5h5v2M7 7l1 12.5h8L17 7M10.5 11v5M13.5 11v5"/>')};
+const tileBG=a=>`linear-gradient(160deg,${GRAD[a]})`;
+const tile=(a,c="tile")=>`<span class="${c}" style="background:${tileBG(a)}">${SV[a]}</span>`;
 const dock=$("#dock");
 function dItem(a,label,icon,fn,cls=""){const d=document.createElement("div");d.className="di "+cls;d.dataset.app=a;d.innerHTML=`<div class="ic" style="background:linear-gradient(160deg,${GRAD[a.replace("min:","")]||"#ddd,#999"})">${icon}</div><span class="tip">${label}</span>`;d.onclick=fn;return d}
-function buildDock(){dock.innerHTML="";Object.keys(ICONS).forEach(a=>dock.appendChild(dItem(a,NAMES[a],ICONS[a],()=>{if(!(wins[a]&&wins[a].isConnected)){const d=dock.querySelector(`[data-app="${a}"]`);d.classList.add("bounce");setTimeout(()=>d.classList.remove("bounce"),1200);setTimeout(()=>open(a),350)}else open(a)})));
+function buildDock(){dock.innerHTML="";Object.keys(ICONS).forEach(a=>dock.appendChild(dItem(a,NAMES[a],SV[a],()=>{if(!(wins[a]&&wins[a].isConnected)){const d=dock.querySelector(`[data-app="${a}"]`);d.classList.add("bounce");setTimeout(()=>d.classList.remove("bounce"),1200);setTimeout(()=>open(a),350)}else open(a)})));
   const mins=Object.keys(wins).filter(a=>wins[a].isConnected&&wins[a].classList.contains("min"));
   const sep=document.createElement("div");sep.className="sep";dock.appendChild(sep);
-  mins.forEach(a=>dock.appendChild(dItem("min:"+a,NAMES[a]+" (minimized)",ICONS[a],()=>open(a),"mini")));
-  dock.appendChild(dItem("trash","Trash","🗑️",()=>toast("🗑️ Trash is empty")));document.querySelectorAll(".di").forEach(d=>d.classList.toggle("run",!!(wins[d.dataset.app]&&wins[d.dataset.app].isConnected&&!wins[d.dataset.app].classList.contains("min"))))}
+  mins.forEach(a=>dock.appendChild(dItem("min:"+a,NAMES[a]+" (minimized)",SV[a],()=>open(a),"mini")));
+  dock.appendChild(dItem("trash","Trash",SV.trash,()=>toast("🗑️ Trash is empty")));document.querySelectorAll(".di").forEach(d=>d.classList.toggle("run",!!(wins[d.dataset.app]&&wins[d.dataset.app].isConnected&&!wins[d.dataset.app].classList.contains("min"))))}
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2500)}
 dock.onmousemove=e=>{dock.querySelectorAll(".di").forEach(d=>{const r=d.getBoundingClientRect(),dist=Math.abs(e.clientX-(r.left+r.width/2));d.style.setProperty("--s",52+40*Math.max(0,1-dist/120)**2)})};
 dock.onmouseleave=()=>dock.querySelectorAll(".di").forEach(d=>d.style.setProperty("--s",52));
 /* spotlight */
 const sp=$("#spot"),si=$("input",sp),sr=$("#sres");let sel=0,items=[];
 function spot(show=true){sp.style.display=show?"block":"none";if(show){si.value="";render();si.focus()}}
-function render(){const q=si.value.toLowerCase().trim();items=Object.keys(ICONS).filter(a=>NAMES[a].toLowerCase().includes(q)).map(a=>({l:ICONS[a]+"  "+NAMES[a],f:()=>open(a)}));
+function render(){const q=si.value.toLowerCase().trim();items=Object.keys(ICONS).filter(a=>NAMES[a].toLowerCase().includes(q)).map(a=>({l:tile(a)+NAMES[a],f:()=>open(a)}));
   if(/^[\d\s+\-*/().%]+$/.test(q)&&/\d/.test(q)){try{items.unshift({l:"🧮  "+q+" = "+eval(q),f:()=>{}})}catch{}}
   if(q)items.push({l:"🌐  Search the web for “"+si.value+"”",f:()=>{open("safari");setTimeout(()=>{const i=$("input",wins.safari);i.value="https://en.wikipedia.org/w/index.php?search="+encodeURIComponent(si.value);i.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}))},50)}});
-  sel=0;sr.innerHTML="";items.forEach((it,i)=>{const r=document.createElement("div");r.className="r"+(i===sel?" on":"");r.textContent=it.l;r.onclick=()=>{spot(false);it.f()};sr.appendChild(r)})}
+  sel=0;sr.innerHTML="";items.forEach((it,i)=>{const r=document.createElement("div");r.className="r"+(i===sel?" on":"");r.innerHTML=it.l;r.onclick=()=>{spot(false);it.f()};sr.appendChild(r)})}
 si.oninput=render;
 si.onkeydown=e=>{if(e.key==="Escape")spot(false);else if(e.key==="Enter"&&items[sel]){spot(false);items[sel].f()}else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=(sel+(e.key==="ArrowDown"?1:items.length-1))%items.length;[...sr.children].forEach((c,i)=>c.classList.toggle("on",i===sel))}};
 sp.onclick=e=>{if(e.target===sp)spot(false)};$("#m-spot").onclick=e=>{e.stopPropagation();spot()};
@@ -169,7 +213,7 @@ const FS={Documents:["📄 resume.txt","📄 todo.md","📊 budget.csv"],Downloa
 const APPS={
 finder(b){b.innerHTML=`<div class="fin"><div class="side"></div><div class="main"></div></div>`;const s=$(".side",b),m=$(".main",b);
   const show=k=>{[...s.children].forEach(c=>c.classList.toggle("on",c.textContent===k));m.innerHTML=FS[k].map(f=>{const [i,...n]=f.split(" ");return `<div class="it"><span>${i}</span>${n.join(" ")}</div>`}).join("");
-    if(k==="Applications")[...m.children].forEach((c,i)=>c.onclick=()=>open(Object.keys(ICONS)[i]))};
+    if(k==="Applications")[...m.children].forEach((c,i)=>{const a=Object.keys(ICONS)[i];$("span",c).outerHTML=tile(a);c.onclick=()=>open(a)})};
   Object.keys(FS).forEach(k=>{const d=document.createElement("div");d.textContent=k;d.onclick=()=>show(k);s.appendChild(d)});show("Documents")},
 notes(b){const t=document.createElement("textarea");t.className="notes";t.placeholder="Start typing…";t.value=store.get("notes","");t.oninput=()=>store.set("notes",t.value);b.appendChild(t)},
 calc(b){b.innerHTML=`<div class="calc"><div class="d">0</div></div>`;const g=$(".calc",b),d=$(".d",g);let e="";

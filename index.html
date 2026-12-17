@@ -15,12 +15,31 @@ html,body{height:100%;overflow:hidden;font:13px/1.4 -apple-system,BlinkMacSystem
 #menubar .sp{flex:1}
 .menu{position:fixed;top:26px;min-width:190px;background:var(--glass);backdrop-filter:blur(30px);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9500;display:none}
 .menu div{padding:3px 10px;border-radius:4px}.menu div:hover{background:var(--acc);color:#fff}.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
-#dock{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px 8px;background:var(--glass);backdrop-filter:blur(24px);border:1px solid var(--line);border-radius:20px;z-index:9000}
-.di{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-size:30px;position:relative;cursor:pointer;transition:transform .15s;transform-origin:bottom}
-.di:hover{transform:scale(1.4) translateY(-6px);margin:0 8px}
-.di.run::after{content:"";position:absolute;bottom:-5px;width:4px;height:4px;border-radius:50%;background:var(--ink)}
-.di .tip{position:absolute;top:-30px;background:var(--glass);padding:2px 8px;border-radius:6px;font-size:12px;display:none;white-space:nowrap;border:1px solid var(--line)}
+#dockwrap{position:fixed;bottom:0;left:0;right:0;height:110px;display:flex;justify-content:center;align-items:flex-end;z-index:9000;pointer-events:none}
+#dock{display:flex;align-items:flex-end;gap:6px;padding:7px 9px;background:var(--glass);backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.35);border-radius:22px;margin-bottom:8px;box-shadow:0 10px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.4);pointer-events:auto;transition:transform .35s}
+body.hide #dock{transform:translateY(120%)}body.hide #dockwrap:hover #dock{transform:none}
+#dock .sep{width:1px;height:46px;background:var(--line);margin:0 3px;align-self:center}
+.di{--s:52;width:calc(var(--s)*1px);height:calc(var(--s)*1px);position:relative;cursor:pointer;flex:none}
+.di .ic{width:100%;height:100%;border-radius:22%;display:grid;place-items:center;font-size:calc(var(--s)*.56px);box-shadow:0 3px 8px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.45);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.di.bounce{animation:bn .6s 2}
+@keyframes bn{50%{transform:translateY(-22px)}}
+.di.run::after{content:"";position:absolute;bottom:-6px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:var(--ink);opacity:.8}
+.di .tip{position:absolute;top:-38px;left:50%;transform:translateX(-50%);background:var(--glass);backdrop-filter:blur(20px);padding:3px 10px;border-radius:7px;font-size:12px;display:none;white-space:nowrap;border:1px solid var(--line)}
 .di:hover .tip{display:block}
+.di.mini .ic{filter:saturate(.7)}
+.win{animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}@keyframes pop{from{transform:scale(.88);opacity:0}}
+.win:not(.focus){filter:saturate(.85)}.win:not(.focus) .tt{opacity:.5}
+.tl{display:grid;place-items:center;font-size:9px;color:transparent;font-style:normal;line-height:1}
+.tb:hover .tl.r::before{content:"✕";color:rgba(0,0,0,.55)}.tb:hover .tl.y::before{content:"–";color:rgba(0,0,0,.55);font-weight:700}.tb:hover .tl.g::before{content:"+";color:rgba(0,0,0,.55);font-weight:700}
+.dicon{position:absolute;right:20px;top:46px;width:84px;text-align:center;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);padding:6px;border-radius:8px;cursor:pointer}
+.dicon:hover{background:rgba(255,255,255,.18)}.dicon span{font-size:46px;display:block}
+#spot{position:fixed;inset:0;z-index:9800;display:none;background:rgba(0,0,0,.15);padding-top:16vh}
+#spot .box{width:560px;max-width:92vw;margin:0 auto;background:var(--glass);backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--line);border-radius:16px;box-shadow:0 25px 70px rgba(0,0,0,.5);overflow:hidden}
+#spot input{width:100%;border:0;outline:0;background:transparent;color:var(--ink);font-size:22px;padding:16px 20px}
+#spot .r{padding:8px 20px;border-top:1px solid var(--line);cursor:pointer;font-size:15px}#spot .r.on,#spot .r:hover{background:var(--acc);color:#fff}
+#toast{position:fixed;top:36px;right:14px;background:var(--glass);backdrop-filter:blur(30px);border:1px solid var(--line);border-radius:14px;padding:10px 14px;z-index:9900;box-shadow:0 10px 30px rgba(0,0,0,.3);transform:translateX(130%);transition:transform .4s}
+#toast.on{transform:none}
+#snap{position:fixed;display:none;background:rgba(0,122,255,.25);border:2px solid var(--acc);border-radius:12px;z-index:5000;pointer-events:none}
 .win{position:absolute;background:var(--glass);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;min-width:280px;min-height:160px}
 .win.focus{box-shadow:0 25px 60px rgba(0,0,0,.5)}
 .win.min{display:none}
@@ -56,13 +75,15 @@ html,body{height:100%;overflow:hidden;font:13px/1.4 -apple-system,BlinkMacSystem
 <div id="menubar">
   <span class="mi" id="m-apple"></span><b id="appname" class="mi">Finder</b>
   <span class="mi">File</span><span class="mi">Edit</span><span class="mi">View</span><span class="mi">Window</span><span class="mi">Help</span>
-  <span class="sp"></span><span class="mi" id="m-dark" title="Toggle dark mode">◐</span><span class="mi" id="clock"></span>
+  <span class="sp"></span><span class="mi" id="m-bat">🔋 100%</span><span class="mi">📶</span><span class="mi" id="m-spot" title="Spotlight (Ctrl/⌘+Space)">🔍</span><span class="mi" id="m-dark" title="Toggle dark mode">◐</span><span class="mi" id="clock"></span>
 </div>
 <div class="menu" id="applemenu" style="left:8px">
   <div data-a="about">About WebOS</div><hr><div data-a="settings">System Settings…</div><div data-a="reset">Reset Desktop</div><hr><div data-a="restart">Restart…</div>
 </div>
 <div id="cm"><div data-a="notes">New Note</div><div data-a="settings">Change Wallpaper…</div><div data-a="term">Open Terminal</div></div>
-<div id="dock"></div>
+<div id="dockwrap"><div id="dock"></div></div>
+<div id="spot"><div class="box"><input placeholder="Spotlight Search — apps, math, commands" autocomplete="off"><div id="sres"></div></div></div>
+<div id="toast"></div><div id="snap"></div>
 <script>
 const $=(s,r=document)=>r.querySelector(s);
 const ICONS={finder:"🗂️",safari:"🧭",notes:"📝",calc:"🧮",term:"⌨️",snake:"🐍",settings:"⚙️"};
@@ -78,7 +99,7 @@ setInterval(tick=()=>{$("#clock").textContent=new Date().toLocaleString([], {wee
 /* window manager */
 let z=10,wins={};
 function open(app){
-  if(wins[app]&&wins[app].isConnected){wins[app].classList.remove("min");focus(wins[app]);return}
+  if(wins[app]&&wins[app].isConnected){wins[app].classList.remove("min");focus(wins[app]);mark();return}
   const w=document.createElement("div");w.className="win";w.dataset.app=app;
   const sz={calc:[260,380],snake:[340,380],notes:[420,380],settings:[460,340],safari:[700,460],term:[560,340],finder:[600,380]}[app];
   const n=Object.keys(wins).length;
@@ -88,7 +109,7 @@ function open(app){
   APPS[app]($(".body",w),w);
   const tb=$(".tb",w);
   tb.onpointerdown=e=>{if(e.target.classList.contains("tl"))return;focus(w);const dx=e.clientX-w.offsetLeft,dy=e.clientY-w.offsetTop;tb.setPointerCapture(e.pointerId);
-    tb.onpointermove=m=>{w.style.left=m.clientX-dx+"px";w.style.top=Math.max(26,m.clientY-dy)+"px"};tb.onpointerup=()=>{tb.onpointermove=null}};
+    let sn=null;const sg=$("#snap");tb.onpointermove=m=>{w.style.left=m.clientX-dx+"px";w.style.top=Math.max(26,m.clientY-dy)+"px";const H=innerHeight-26;sn=m.clientX<8?[0,26,innerWidth/2,H]:m.clientX>innerWidth-8?[innerWidth/2,26,innerWidth/2,H]:m.clientY<30?[0,26,innerWidth,H]:null;if(sn){Object.assign(sg.style,{display:"block",left:sn[0]+"px",top:sn[1]+"px",width:sn[2]+"px",height:sn[3]+"px"})}else sg.style.display="none"};tb.onpointerup=()=>{tb.onpointermove=null;sg.style.display="none";if(sn){w._full=null;Object.assign(w.style,{left:sn[0]+"px",top:sn[1]+"px",width:sn[2]+"px",height:sn[3]+"px"})}}};
   const rz=$(".rz",w);rz.onpointerdown=e=>{e.stopPropagation();rz.setPointerCapture(e.pointerId);const sw=w.offsetWidth,sh=w.offsetHeight,sx=e.clientX,sy=e.clientY;
     rz.onpointermove=m=>{w.style.width=Math.max(280,sw+m.clientX-sx)+"px";w.style.height=Math.max(160,sh+m.clientY-sy)+"px"};rz.onpointerup=()=>rz.onpointermove=null};
   $(".r",w).onclick=()=>{w.remove();delete wins[app];mark()};
@@ -98,20 +119,50 @@ function open(app){
   focus(w);mark();
 }
 function focus(w){w.style.zIndex=++z;document.querySelectorAll(".win").forEach(x=>x.classList.toggle("focus",x===w));$("#appname").textContent=NAMES[w.dataset.app]}
-function mark(){document.querySelectorAll(".di").forEach(d=>d.classList.toggle("run",!!(wins[d.dataset.app]&&wins[d.dataset.app].isConnected)))}
+function mark(){buildDock()}
 
 /* dock */
-for(const a of Object.keys(ICONS)){const d=document.createElement("div");d.className="di";d.dataset.app=a;d.innerHTML=`${ICONS[a]}<span class="tip">${NAMES[a]}</span>`;d.onclick=()=>open(a);$("#dock").appendChild(d)}
+const GRAD={finder:"#4facfe,#00c6fb",safari:"#56ccf2,#2f80ed",notes:"#fff176,#fbc02d",calc:"#6b6b6b,#2b2b2b",term:"#434343,#000",snake:"#38ef7d,#11998e",settings:"#bdc3c7,#7f8c8d",trash:"#cfd8dc,#90a4ae"};
+const dock=$("#dock");
+function dItem(a,label,icon,fn,cls=""){const d=document.createElement("div");d.className="di "+cls;d.dataset.app=a;d.innerHTML=`<div class="ic" style="background:linear-gradient(160deg,${GRAD[a.replace("min:","")]||"#ddd,#999"})">${icon}</div><span class="tip">${label}</span>`;d.onclick=fn;return d}
+function buildDock(){dock.innerHTML="";Object.keys(ICONS).forEach(a=>dock.appendChild(dItem(a,NAMES[a],ICONS[a],()=>{if(!(wins[a]&&wins[a].isConnected)){const d=dock.querySelector(`[data-app="${a}"]`);d.classList.add("bounce");setTimeout(()=>d.classList.remove("bounce"),1200);setTimeout(()=>open(a),350)}else open(a)})));
+  const mins=Object.keys(wins).filter(a=>wins[a].isConnected&&wins[a].classList.contains("min"));
+  const sep=document.createElement("div");sep.className="sep";dock.appendChild(sep);
+  mins.forEach(a=>dock.appendChild(dItem("min:"+a,NAMES[a]+" (minimized)",ICONS[a],()=>open(a),"mini")));
+  dock.appendChild(dItem("trash","Trash","🗑️",()=>toast("🗑️ Trash is empty")));document.querySelectorAll(".di").forEach(d=>d.classList.toggle("run",!!(wins[d.dataset.app]&&wins[d.dataset.app].isConnected&&!wins[d.dataset.app].classList.contains("min"))))}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2500)}
+dock.onmousemove=e=>{dock.querySelectorAll(".di").forEach(d=>{const r=d.getBoundingClientRect(),dist=Math.abs(e.clientX-(r.left+r.width/2));d.style.setProperty("--s",52+40*Math.max(0,1-dist/120)**2)})};
+dock.onmouseleave=()=>dock.querySelectorAll(".di").forEach(d=>d.style.setProperty("--s",52));
+/* spotlight */
+const sp=$("#spot"),si=$("input",sp),sr=$("#sres");let sel=0,items=[];
+function spot(show=true){sp.style.display=show?"block":"none";if(show){si.value="";render();si.focus()}}
+function render(){const q=si.value.toLowerCase().trim();items=Object.keys(ICONS).filter(a=>NAMES[a].toLowerCase().includes(q)).map(a=>({l:ICONS[a]+"  "+NAMES[a],f:()=>open(a)}));
+  if(/^[\d\s+\-*/().%]+$/.test(q)&&/\d/.test(q)){try{items.unshift({l:"🧮  "+q+" = "+eval(q),f:()=>{}})}catch{}}
+  if(q)items.push({l:"🌐  Search the web for “"+si.value+"”",f:()=>{open("safari");setTimeout(()=>{const i=$("input",wins.safari);i.value="https://en.wikipedia.org/w/index.php?search="+encodeURIComponent(si.value);i.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}))},50)}});
+  sel=0;sr.innerHTML="";items.forEach((it,i)=>{const r=document.createElement("div");r.className="r"+(i===sel?" on":"");r.textContent=it.l;r.onclick=()=>{spot(false);it.f()};sr.appendChild(r)})}
+si.oninput=render;
+si.onkeydown=e=>{if(e.key==="Escape")spot(false);else if(e.key==="Enter"&&items[sel]){spot(false);items[sel].f()}else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=(sel+(e.key==="ArrowDown"?1:items.length-1))%items.length;[...sr.children].forEach((c,i)=>c.classList.toggle("on",i===sel))}};
+sp.onclick=e=>{if(e.target===sp)spot(false)};$("#m-spot").onclick=e=>{e.stopPropagation();spot()};
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey||e.altKey)&&e.code==="Space"){e.preventDefault();spot(sp.style.display!=="block")}});
+/* desktop icon + dock autohide */
+const hd=document.createElement("div");hd.className="dicon";hd.innerHTML="<span>💽</span>Macintosh HD";hd.ondblclick=()=>open("finder");$("#desktop").appendChild(hd);
+document.body.classList.toggle("hide",store.get("hide",false));
+navigator.getBattery&&navigator.getBattery().then(b=>{const u=()=>$("#m-bat").textContent=(b.charging?"⚡":"🔋")+" "+Math.round(b.level*100)+"%";u();b.onlevelchange=b.onchargingchange=u});
 
 /* menus */
 const am=$("#applemenu");
 $("#m-apple").onclick=e=>{e.stopPropagation();am.style.display="block"};
 addEventListener("click",()=>{am.style.display="none";$("#cm").style.display="none"});
 am.onclick=e=>act(e.target.dataset.a);
+const ctx=(el,items)=>{el.onclick=e=>{e.stopPropagation();const m=$("#cm"),r=el.getBoundingClientRect();m.innerHTML=items.map(i=>`<div data-a="${i[0]}">${i[1]}</div>`).join("");m.style.cssText=`display:block;left:${r.left}px;top:26px`}};
+const cur=()=>document.querySelector(".win.focus");
+ACT={quit:()=>{const w=cur();if(w){w.remove();delete wins[w.dataset.app];mark()}},min:()=>{const w=cur();if(w){w.classList.add("min");mark()}},zoom:()=>{const w=cur();w&&$(".g",w).click()},hidedock:()=>{document.body.classList.toggle("hide");store.set("hide",document.body.classList.contains("hide"))},spot:()=>spot()};
+ctx($("#appname"),[["about","About WebOS"],["quit","Quit"]]);
+document.querySelectorAll("#menubar .mi").forEach(m=>{if(m.textContent==="Window")ctx(m,[["min","Minimize"],["zoom","Zoom"],["quit","Close Window"]]);if(m.textContent==="View")ctx(m,[["hidedock","Toggle Dock Auto-hide"],["spot","Spotlight"]]);if(m.textContent==="File")ctx(m,[["notes","New Note"],["term","New Terminal"],["quit","Close Window"]]);if(m.textContent==="Help")ctx(m,[["about","About WebOS"]])});
 $("#m-dark").onclick=()=>setDark(!document.body.classList.contains("dark"));
 $("#cm").onclick=e=>act(e.target.dataset.a);
 $("#desktop").oncontextmenu=e=>{if(e.target.id!=="desktop")return;e.preventDefault();const c=$("#cm");c.style.cssText=`display:block;left:${e.clientX}px;top:${e.clientY}px`};
-function act(a){if(!a)return;if(a==="about")alert("WebOS v1\nA macOS-style desktop in your browser.");else if(a==="reset"){localStorage.clear();location.reload()}else if(a==="restart"){location.reload()}else open(a)}
+var ACT;function act(a){if(!a)return;if(ACT[a])return ACT[a]();if(a==="about")alert("WebOS v1\nA macOS-style desktop in your browser.");else if(a==="reset"){localStorage.clear();location.reload()}else if(a==="restart"){location.reload()}else open(a)}
 
 /* apps */
 const FS={Documents:["📄 resume.txt","📄 todo.md","📊 budget.csv"],Downloads:["🖼️ photo.png","📦 archive.zip"],Desktop:["📝 notes.txt"],Applications:Object.keys(ICONS).map(k=>ICONS[k]+" "+NAMES[k])};
@@ -133,7 +184,7 @@ term(b){b.innerHTML=`<div class="term"></div>`;const t=$(".term",b);const out=s=
       neofetch:()=>`WebOS v1\nBrowser: ${navigator.userAgent.split(" ").pop()}\nScreen: ${innerWidth}x${innerHeight}`,
       clear:()=>{[...t.childNodes].forEach(n=>{if(n.nodeType===3)n.remove()});return ""},open:()=>{if(ICONS[a[0]]){open(a[0]);return "opening "+a[0]}return "unknown app. try: "+Object.keys(ICONS).join(", ")}}[cmd];
     if(c)out(r?r():`zsh: command not found: ${cmd}`);t.scrollTop=t.scrollHeight}},
-settings(b){b.innerHTML=`<div class="set"><b>Wallpaper</b><div class="w"></div><label><input type="checkbox" id="dk"> Dark mode</label></div>`;
+settings(b){b.innerHTML=`<div class="set"><b>Wallpaper</b><div class="w"></div><label><input type="checkbox" id="dk"> Dark mode</label><label><input type="checkbox" id="ah"> Auto-hide Dock</label></div>`;const ah=$("#ah",b);ah.checked=document.body.classList.contains("hide");ah.onchange=()=>{document.body.classList.toggle("hide",ah.checked);store.set("hide",ah.checked)};
   WALLS.forEach((w,i)=>{const e=document.createElement("i");e.style.background=w;e.onclick=()=>setWall(i);$(".w",b).appendChild(e)});
   const c=$("#dk",b);c.checked=document.body.classList.contains("dark");c.onchange=()=>setDark(c.checked)},
 safari(b){b.innerHTML=`<div class="web"><input placeholder="Enter a URL (some sites block embedding)" value="https://en.wikipedia.org/wiki/MacOS"><iframe></iframe></div>`;const i=$("input",b),f=$("iframe",b);

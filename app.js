@@ -10,7 +10,7 @@ const store = {
 
 const escapeHtml = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const svg = body => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const svg = body => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 const icons = {
   finder: svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 10v1.5M15 10v1.5M8.5 15c2 1.6 5 1.6 7 0"/>'),
   browser: svg('<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'),
@@ -22,20 +22,19 @@ const icons = {
   settings: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2"/>'),
   trash: svg('<path d="M5 7h14M9.5 7V5h5v2M7 7l1 12h8l1-12"/>'),
   search: svg('<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>'),
-  moon: svg('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
-  file: '<svg viewBox="0 0 40 48" fill="currentColor" opacity=".55"><path d="M4 2h22l10 10v34H4z"/><path d="M26 2v10h10" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/></svg>',
-  logo: '<svg viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5ac8fa"/><stop offset="1" stop-color="#af52de"/></linearGradient></defs><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z" fill="url(#g)"/></svg>',
+  file: '<svg viewBox="0 0 16 16"><path d="M3 1.5h6.500L13 5v9.500H3z" fill="#fff" stroke="#000"/><path d="M9.500 1.500V5H13" fill="none" stroke="#000"/></svg>',
+  logo: '<svg viewBox="0 0 24 24"><path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z" fill="#000"/><path d="M8 10l2 5 2-4 2 4 2-5" fill="none" stroke="#fff" stroke-width="1.600"/></svg>',
 };
 
 const wallpapers = [
-  'radial-gradient(circle at 20% 20%, #6ea8ff, transparent 45%), radial-gradient(circle at 80% 30%, #c58bff, transparent 45%), radial-gradient(circle at 50% 90%, #ffb199, transparent 50%), #3b3f8f',
-  'linear-gradient(160deg, #0f2027, #203a43, #2c5364)',
-  'linear-gradient(135deg, #f6d365, #fda085)',
-  'linear-gradient(135deg, #667eea, #764ba2)',
-  'linear-gradient(135deg, #11998e, #38ef7d)',
-  'linear-gradient(135deg, #232526, #414345)',
-  'linear-gradient(135deg, #ff9a9e, #fad0c4)',
-  'linear-gradient(135deg, #2193b0, #6dd5ed)',
+  '#6b8e9b',
+  '#8a9a5b',
+  '#c2b280',
+  '#8b7d9b',
+  '#3a3a3a',
+  'repeating-linear-gradient(45deg, #7f9aa8 0 2px, #6b8795 2px 4px)',
+  'conic-gradient(#9ab 25%, #89a 0 50%, #9ab 0 75%, #89a 0) 0 0 / 8px 8px',
+  'radial-gradient(#556 1px, #99a 1px) 0 0 / 6px 6px',
 ];
 
 /* files, stored in localStorage as { "Folder/name.txt": "contents" } */
@@ -63,14 +62,11 @@ function newFile(folder) {
 /* theme and wallpaper */
 
 const desktop = $('#desktop');
-let dark = store.get('dark', matchMedia('(prefers-color-scheme: dark)').matches);
 let wallpaper = store.get('wallpaper', 0);
 let autohide = store.get('autohide', false);
 
-function applyTheme() { document.body.classList.toggle('dark', dark); }
 function applyWallpaper() { desktop.style.background = wallpapers[wallpaper]; }
 function applyDock() { $('#dock').classList.toggle('autohide', autohide); }
-function toggleDark() { dark = !dark; store.set('dark', dark); applyTheme(); }
 function toggleDock() { autohide = !autohide; store.set('autohide', autohide); applyDock(); }
 
 /* windows */
@@ -89,8 +85,9 @@ function openApp(id, arg) {
   el.className = 'window';
   el.innerHTML = `
     <div class="titlebar">
-      <div class="lights"><button class="light close"></button><button class="light min"></button><button class="light zoom"></button></div>
+      <button class="box close"></button>
       <div class="title">${app.title}</div>
+      <button class="box min"></button><button class="box zoom"></button>
     </div>
     <div class="content"></div>
     <div class="grip"></div>`;
@@ -113,7 +110,7 @@ function openApp(id, arg) {
   $('.close', el).onclick = () => closeWindow(win);
   $('.min', el).onclick = () => minimizeWindow(win);
   $('.zoom', el).onclick = () => el.classList.toggle('maximized');
-  $('.titlebar', el).ondblclick = e => { if (!e.target.closest('.light')) el.classList.toggle('maximized'); };
+  $('.titlebar', el).ondblclick = e => { if (!e.target.closest('.box')) el.classList.toggle('maximized'); };
   el.addEventListener('pointerdown', () => focusWindow(win));
   makeDraggable(el);
   makeResizable(el);
@@ -126,7 +123,7 @@ function openApp(id, arg) {
 
 function makeDraggable(el) {
   $('.titlebar', el).addEventListener('pointerdown', e => {
-    if (e.target.closest('.light') || el.classList.contains('maximized')) return;
+    if (e.target.closest('.box') || el.classList.contains('maximized')) return;
     const dx = e.clientX - el.offsetLeft;
     const dy = e.clientY - el.offsetTop;
     const move = ev => {
@@ -199,7 +196,7 @@ const dock = $('#dock');
 const dockApps = ['finder', 'browser', 'notes', 'calc', 'terminal', 'snake', 'settings'];
 
 function dockButton(id, label, extra = '') {
-  return `<button class="dock-item app-${id}" ${extra}>${icons[id]}<span class="label">${label}</span></button>`;
+  return `<button class="dock-item" ${extra}><span class="tile">${icons[id]}</span><span class="label">${label}</span></button>`;
 }
 
 function buildDock() {
@@ -220,21 +217,7 @@ dock.addEventListener('click', e => {
   if (!item) return;
   if (item.dataset.uid) return showWindow(wins.find(w => w.uid == item.dataset.uid));
   if (item.hasAttribute('data-trash')) return;
-  const id = item.dataset.app;
-  if (wins.some(w => w.id === id)) return openApp(id);
-  item.classList.add('bounce');
-  setTimeout(() => { item.classList.remove('bounce'); openApp(id); }, 500);
-});
-
-dock.addEventListener('mousemove', e => {
-  dock.querySelectorAll('.dock-item').forEach(item => {
-    const r = item.getBoundingClientRect();
-    const distance = Math.abs(e.clientX - (r.left + r.width / 2));
-    item.style.setProperty('--scale', 1 + 0.6 * Math.max(0, 1 - distance / 110) ** 2);
-  });
-});
-dock.addEventListener('mouseleave', () => {
-  dock.querySelectorAll('.dock-item').forEach(item => item.style.setProperty('--scale', 1));
+  openApp(item.dataset.app);
 });
 
 /* menu bar */
@@ -255,7 +238,6 @@ const menus = {
     ['Close Window', () => closeWindow(active), !active],
   ],
   view: () => [
-    [dark ? 'Use Light Appearance' : 'Use Dark Appearance', toggleDark],
     [autohide ? 'Always Show Dock' : 'Hide Dock', toggleDock],
   ],
   window: () => [
@@ -302,9 +284,7 @@ document.querySelectorAll('[data-menu]').forEach(button => {
 addEventListener('pointerdown', e => { if (!e.target.closest('#menu, #menubar')) closeMenu(); });
 
 $('#logo').innerHTML = icons.logo;
-$('#theme').innerHTML = icons.moon;
 $('#search').innerHTML = icons.search;
-$('#theme').onclick = toggleDark;
 $('#search').onclick = () => openSpotlight();
 
 function updateClock() {
@@ -430,47 +410,51 @@ function openFinder(win) {
   let selected = null;
   win.content.innerHTML = `
     <div class="finder">
-      <div class="sidebar"></div>
-      <div class="main">
-        <div class="toolbar"><b></b><button class="button new">New File</button><button class="button delete">Delete</button></div>
-        <div class="files"></div>
-      </div>
+      <div class="toolbar"><div class="tabs"></div><span class="spacer"></span><button class="button new">New File</button><button class="button delete">Delete</button></div>
+      <div class="row head"><span></span><span>Name</span><span>Kind</span><span>Size</span></div>
+      <div class="list"></div>
+      <div class="status"></div>
     </div>`;
-  const sidebar = $('.sidebar', win.content);
-  const files_ = $('.files', win.content);
+  const tabs = $('.tabs', win.content);
+  const list = $('.list', win.content);
   const places = [...folders, 'Applications'];
 
+  const kind = name => (name.includes('.') ? name.split('.').pop().toUpperCase() + ' document' : 'Document');
+
   function render() {
-    sidebar.innerHTML = '<h4>Favorites</h4>' + places.map(p => `<button class="${p === folder ? 'selected' : ''}" data-folder="${p}">${p}</button>`).join('');
-    $('.toolbar b', win.content).textContent = folder;
+    tabs.innerHTML = places.map(p => `<button class="${p === folder ? 'selected' : ''}" data-folder="${p}">${p}</button>`).join('');
     const isApps = folder === 'Applications';
     $('.new', win.content).style.display = $('.delete', win.content).style.display = isApps ? 'none' : '';
     $('.delete', win.content).disabled = !selected;
+
+    let rows;
     if (isApps) {
-      files_.innerHTML = Object.keys(apps).filter(id => !apps[id].hidden)
-        .map(id => `<div class="file" data-app="${id}"><div class="dock-item app-${id}" style="margin:0 auto 6px">${icons[id]}</div>${apps[id].title}</div>`).join('');
-      return;
+      rows = Object.keys(apps).filter(id => !apps[id].hidden)
+        .map(id => `<div class="row" data-app="${id}">${icons[id]}<span>${apps[id].title}</span><span>Application</span><span>-</span></div>`);
+    } else {
+      rows = filesIn(folder).map(n => {
+        const path = folder + '/' + n;
+        return `<div class="row ${selected === path ? 'selected' : ''}" data-path="${escapeHtml(path)}">${icons.file}<span>${escapeHtml(n)}</span><span>${kind(n)}</span><span>${files[path].length} B</span></div>`;
+      });
     }
-    const names = filesIn(folder);
-    files_.innerHTML = names.length
-      ? names.map(n => `<div class="file ${selected === folder + '/' + n ? 'selected' : ''}" data-path="${escapeHtml(folder + '/' + n)}">${icons.file}${escapeHtml(n)}</div>`).join('')
-      : '<div class="empty">This folder is empty</div>';
+    list.innerHTML = rows.join('') || '<div class="empty">This folder is empty</div>';
+    $('.status', win.content).textContent = `${rows.length} item${rows.length === 1 ? '' : 's'}`;
   }
 
-  sidebar.onclick = e => {
+  tabs.onclick = e => {
     const button = e.target.closest('[data-folder]');
     if (button) { folder = button.dataset.folder; selected = null; render(); }
   };
-  files_.onclick = e => {
-    const file = e.target.closest('[data-path]');
-    selected = file ? file.dataset.path : null;
+  list.onclick = e => {
+    const row = e.target.closest('[data-path]');
+    selected = row ? row.dataset.path : null;
     render();
   };
-  files_.ondblclick = e => {
-    const file = e.target.closest('.file');
-    if (!file) return;
-    if (file.dataset.app) openApp(file.dataset.app);
-    else openApp('editor', file.dataset.path);
+  list.ondblclick = e => {
+    const row = e.target.closest('.row');
+    if (!row) return;
+    if (row.dataset.app) openApp(row.dataset.app);
+    else openApp('editor', row.dataset.path);
   };
   $('.new', win.content).onclick = () => newFile(folder);
   $('.delete', win.content).onclick = () => {
@@ -677,11 +661,12 @@ function openSnake(win) {
   }
 
   function draw() {
-    ctx.fillStyle = '#111';
+    ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#ff453a';
-    ctx.fillRect(food[0] * cell + 2, food[1] * cell + 2, cell - 4, cell - 4);
-    ctx.fillStyle = '#30d158';
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(food[0] * cell + 3, food[1] * cell + 3, cell - 6, cell - 6);
+    ctx.fillStyle = '#000';
     snake.forEach(([x, y]) => ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2));
     scoreEl.textContent = over ? `Game over. Score ${score}. Press space.` : `Score ${score}   Best ${best}`;
   }
@@ -710,15 +695,11 @@ function openSnake(win) {
 function openSettings(win) {
   win.content.innerHTML = `
     <div class="settings">
-      <section><h3>Appearance</h3><label><input type="checkbox" class="dark"> Dark mode</label></section>
-      <section><h3>Wallpaper</h3><div class="wallpapers"></div></section>
+      <section><h3>Desktop Picture</h3><div class="wallpapers"></div></section>
       <section><h3>Dock</h3><label><input type="checkbox" class="autohide"> Hide automatically</label></section>
       <section><h3>Data</h3><button class="button reset">Reset WebOS…</button></section>
     </div>`;
-  const darkBox = $('.dark', win.content);
   const grid = $('.wallpapers', win.content);
-  darkBox.checked = dark;
-  darkBox.onchange = toggleDark;
   $('.autohide', win.content).checked = autohide;
   $('.autohide', win.content).onchange = toggleDock;
 
@@ -740,7 +721,7 @@ function openSettings(win) {
 }
 
 function openAbout(win) {
-  win.content.innerHTML = `<div class="about">${icons.logo}<h2>WebOS</h2><p>Version 4.0</p><p>A desktop that runs in your browser.</p></div>`;
+  win.content.innerHTML = `<div class="about">${icons.logo}<h2>WebOS</h2><p>Version 5.0</p><p>A desktop that runs in your browser.</p></div>`;
 }
 
 const apps = {
@@ -750,12 +731,11 @@ const apps = {
   calc: { title: 'Calculator', size: [260, 380], open: openCalculator },
   terminal: { title: 'Terminal', size: [560, 340], single: false, open: openTerminal },
   snake: { title: 'Snake', size: [380, 460], open: openSnake },
-  settings: { title: 'System Settings', size: [460, 460], open: openSettings },
+  settings: { title: 'Settings', size: [440, 420], open: openSettings },
   editor: { title: 'TextEdit', size: [440, 360], single: false, hidden: true, open: openEditor },
   about: { title: 'About WebOS', size: [320, 260], hidden: true, open: openAbout },
 };
 
-applyTheme();
 applyWallpaper();
 applyDock();
 buildDock();

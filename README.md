@@ -1,15 +1,36 @@
 # WebOS
 
-A macOS-style desktop that runs entirely in your browser — a single `index.html`, no build step, no dependencies.
+A desktop environment that runs in a browser tab. Plain HTML, CSS and JavaScript, no build step.
 
-**Live demo:** https://yazhiniyanms.github.io/Webos/
+Live demo: https://yazhiniyanms.github.io/Webos/
 
-## Features
-- **Desktop shell:** frosted-glass menu bar with working menus, light/dark mode, battery status, clock, custom logo, desktop icon
-- **Windows:** drag, resize, minimize, maximize, edge-snap (drag to left/right/top), open animation
-- **Dock:** cursor magnification, bounce on launch, running indicators, minimized windows, Trash, auto-hide
-- **Spotlight:** `Ctrl/⌘ + Space` — launch apps, quick math, web search
-- **Apps:** Finder, Browser, Notes (auto-saved), Calculator, Terminal (`help`, `open <app>`, `neofetch`), Snake, Settings (wallpapers, dark mode, dock auto-hide)
+## Includes
 
-## Run locally
-Open `index.html` in any modern browser.
+- Window manager: drag, resize from any edge, minimize, zoom, focus stacking
+- Dock with running indicators, minimize/restore, context menu
+- Menu bar with working menus; search palette (Ctrl+Space)
+- Finder (sort, rename, trash), Notes and a text editor, Calculator, Terminal, Browser, Snake, Settings
+- Light, dark or system appearance
+
+Files and settings persist in `localStorage`.
+
+## Shortcuts
+
+| Keys | Action |
+| --- | --- |
+| Ctrl+Space / Alt+Space | Search |
+| Alt+W | Close window |
+| Alt+M | Minimize |
+| Alt+Enter | Zoom |
+| Alt+` | Next window |
+
+## Layout
+
+```
+css/base.css   tokens, menu bar, windows, dock
+css/apps.css   per-app styles
+js/lib.js      helpers, icons, file store, preferences
+js/windows.js  window manager
+js/apps/       one file per app
+js/shell.js    menus, dock, search, shortcuts, boot
+```

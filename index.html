@@ -3,34 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>WebOS</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/apps.css">
 </head>
 <body>
   <div id="desktop"></div>
 
-  <header id="menubar">
-    <button class="item" id="logo" data-menu="apple" aria-label="Apple menu"></button>
-    <button class="item" id="appname" data-menu="app">Finder</button>
-    <button class="item" data-menu="file">File</button>
-    <button class="item" data-menu="view">View</button>
-    <button class="item" data-menu="window">Window</button>
-    <button class="item" data-menu="help">Help</button>
-    <span class="spacer"></span>
-    <button class="item" id="search" aria-label="Spotlight"></button>
-    <span id="clock"></span>
+  <header id="menubar" role="menubar">
+    <nav id="menubar-menus"></nav>
+    <button id="menubar-search" class="bar-button" aria-label="Search (Ctrl+Space)" title="Search (Ctrl+Space)"></button>
+    <time id="clock"></time>
   </header>
 
-  <div id="menu"></div>
-  <nav id="dock"></nav>
+  <div id="menu" role="menu"></div>
 
-  <div id="spotlight">
-    <div class="panel">
-      <input type="text" placeholder="Spotlight Search" autocomplete="off" spellcheck="false">
-      <div class="results"></div>
+  <div id="dock-area"><nav id="dock" aria-label="Dock"></nav></div>
+
+  <div id="palette" hidden>
+    <div class="palette-box" role="dialog" aria-label="Search">
+      <input id="palette-input" type="text" placeholder="Search apps, files and commands" autocomplete="off" spellcheck="false">
+      <div id="palette-results" role="listbox"></div>
+      <footer><span><kbd>↑</kbd><kbd>↓</kbd> Select</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span></footer>
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <script src="js/lib.js"></script>
+  <script src="js/windows.js"></script>
+  <script src="js/apps/finder.js"></script>
+  <script src="js/apps/editor.js"></script>
+  <script src="js/apps/calculator.js"></script>
+  <script src="js/apps/terminal.js"></script>
+  <script src="js/apps/browser.js"></script>
+  <script src="js/apps/snake.js"></script>
+  <script src="js/apps/settings.js"></script>
+  <script src="js/shell.js"></script>
 </body>
 </html>

@@ -65,12 +65,12 @@ svg { display: block; }
 }
 
 #menubar .spacer { flex: 1; }
-#menubar .item { padding: 2px 9px; border-radius: 4px; }
+#menubar .item { white-space: nowrap; padding: 2px 9px; border-radius: 4px; }
 #menubar .item:hover, #menubar .item.open { background: var(--hover); }
 #menubar #appname { font-weight: 700; }
 #menubar svg { width: 15px; height: 15px; }
 #menubar #logo svg { width: 14px; height: 14px; }
-#clock { padding: 0 6px; font-variant-numeric: tabular-nums; }
+#clock { padding: 0 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 #menu {
   position: fixed;
@@ -322,3 +322,7 @@ svg { display: block; }
 .about { display: grid; place-content: center; justify-items: center; gap: 4px; height: 100%; text-align: center; }
 .about svg { width: 64px; height: 64px; margin-bottom: 8px; }
 .about p { color: var(--text-2); }
+
+@media (max-width: 520px) {
+  #menubar .item[data-menu="file"], #menubar .item[data-menu="view"], #menubar .item[data-menu="help"] { display: none; }
+}

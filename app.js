@@ -98,7 +98,8 @@ function openApp(id, arg) {
   const offset = (wins.length % 6) * 28;
   const width = Math.min(app.size[0], innerWidth - 20);
   const height = Math.min(app.size[1], innerHeight - 120);
-  Object.assign(el.style, { width: width + 'px', height: height + 'px', left: 100 + offset + 'px', top: 60 + offset + 'px' });
+  const left = Math.max(10, Math.min(100 + offset, innerWidth - width - 10));
+  Object.assign(el.style, { width: width + 'px', height: height + 'px', left: left + 'px', top: 60 + offset + 'px' });
   desktop.append(el);
 
   const win = { uid: ++uid, id, el, title: app.title, minimized: false, content: $('.content', el) };
